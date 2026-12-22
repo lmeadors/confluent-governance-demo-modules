@@ -8,7 +8,7 @@ This is a demonstration, not production infrastructure. The live repo documents 
 
 ## Modules
 
-[`platform`](platform/README.md) is built. The others are planned.
+[`platform`](platform/README.md) and [`domain-access`](domain-access/README.md) are built. The others are planned.
 
 | Module               | Used by    | Creates                                                                              |
 |----------------------|------------|--------------------------------------------------------------------------------------|
