@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # Provider versions pinned in each module. One PR bumps a provider in every
+  # module at once, because one release covers the whole repo.
+  - package-ecosystem: terraform
+    directories:
+      - "/*"
+    schedule:
+      interval: weekly
+    groups:
+      providers:
+        patterns:
+          - "*"
+
+  # Actions in the PR checks, pinned by commit.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"
