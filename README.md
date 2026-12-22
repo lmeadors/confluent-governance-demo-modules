@@ -6,7 +6,9 @@ Reusable Terraform modules for [confluent-governance-demo](https://github.com/lm
 
 This is a demonstration, not production infrastructure. The live repo documents the shortcuts it takes and what real life would do instead.
 
-## Planned modules
+## Modules
+
+[`platform`](platform/README.md) is built. The others are planned.
 
 | Module               | Used by    | Creates                                                                              |
 |----------------------|------------|--------------------------------------------------------------------------------------|
