@@ -1,0 +1,104 @@
+name: pr-checks
+
+on:
+  pull_request:
+    branches:
+      - main
+      - "*/main"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  TFLINT_VERSION: v0.66.0
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      modules: ${{ steps.find.outputs.modules }}
+      terraform_version: ${{ steps.find.outputs.terraform_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: find
+        # A module is a top-level directory that holds .tf files.
+        run: |
+          modules=$(find . -mindepth 2 -maxdepth 2 -name '*.tf' -not -path './.*' \
+            | xargs -r -n1 dirname | sed 's|^\./||' | sort -u | jq -Rnc '[inputs]')
+          echo "modules=$modules" >> "$GITHUB_OUTPUT"
+          echo "terraform_version=$(tr -d '[:space:]' < .terraform-version)" >> "$GITHUB_OUTPUT"
+          echo "modules: $modules"
+
+  fmt:
+    needs: discover
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ needs.discover.outputs.terraform_version }}
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive -diff
+
+  module:
+    needs: discover
+    if: needs.discover.outputs.modules != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.discover.outputs.modules) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ needs.discover.outputs.terraform_version }}
+          terraform_wrapper: false
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: ${{ env.TFLINT_VERSION }}
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      - run: |
+          tflint --init --config "$GITHUB_WORKSPACE/.tflint.hcl"
+          tflint --config "$GITHUB_WORKSPACE/.tflint.hcl"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: terraform test
+        # Every module needs tests; they use mocked providers, so no credentials are needed.
+        run: |
+          if ! ls tests/*.tftest.hcl >/dev/null 2>&1; then
+            echo "::error::$MODULE has no tests/*.tftest.hcl"
+            exit 1
+          fi
+          terraform test
+        env:
+          MODULE: ${{ matrix.module }}
+
+  # The one required status check. It passes when there are no modules yet,
+  # and fails if any other job failed or was cancelled.
+  checks:
+    needs: [discover, fmt, module]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) exit 1 ;; esac
+          done
