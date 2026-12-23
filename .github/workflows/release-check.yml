@@ -1,0 +1,22 @@
+name: release-check
+
+# Runs on every tag, so a badly named one fails here too.
+on:
+  push:
+    tags:
+      - "**"
+
+permissions:
+  contents: read
+
+jobs:
+  release-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # needs the release branch, not only the tag
+          persist-credentials: false
+      - run: .github/scripts/check-release.sh "$TAG"
+        env:
+          TAG: ${{ github.ref_name }}
