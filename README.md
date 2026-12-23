@@ -2,7 +2,7 @@
 
 Reusable Terraform modules for [confluent-governance-demo](https://github.com/lmeadors/confluent-governance-demo), a demonstration of how a governance team and domain teams share Confluent Cloud safely.
 
-**Under construction.** No modules have been released yet. The design is in the live repo's [restructure plan](https://github.com/lmeadors/confluent-governance-demo/blob/master/restructure-plan.md).
+**The demo is still being built.** Released versions are listed under [tags](https://github.com/lmeadors/confluent-governance-demo-modules/tags). The design is in the live repo's [restructure plan](https://github.com/lmeadors/confluent-governance-demo/blob/master/restructure-plan.md).
 
 This is a demonstration, not production infrastructure. The live repo documents the shortcuts it takes and what real life would do instead.
 
@@ -24,3 +24,17 @@ source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git
 ```
 
 Older release lines are patched on their `x.y/main` branch, and fixes merge forward.
+
+### Making a release
+
+From an up-to-date `main`, using gitty 1.12.0 or later:
+
+```shell
+gitty r
+.github/scripts/check-release.sh 0.1.0
+git push --atomic origin main 0.1/main 0.1/releases 0.1.0
+```
+
+To patch an older version, run `gitty r` from its `x.y/main` branch instead, and leave `main` out of the push.
+
+**Run the check before pushing.** It confirms that the tag matches `VERSION` and is on the right release branch. CI repeats it, but only after the tag is public, and pushed tags cannot be moved or deleted. If CI finds a bad tag, do not use that version; release the next one.
