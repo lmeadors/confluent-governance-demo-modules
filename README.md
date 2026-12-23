@@ -8,14 +8,12 @@ This is a demonstration, not production infrastructure. The live repo documents 
 
 ## Modules
 
-[`platform`](platform/README.md), [`domain-access`](domain-access/README.md), and [`credential-handoff`](credential-handoff/README.md) are built. `topic` is planned.
-
-| Module               | Used by    | Creates                                                                              |
-|----------------------|------------|--------------------------------------------------------------------------------------|
-| `platform`           | governance | environment, Basic cluster, admin service account and its Kafka API key              |
-| `domain-access`      | governance | one domain's service account, ACLs, subject role bindings, read grants, and API keys |
-| `credential-handoff` | governance | encrypted SSM parameters holding what one domain needs in one environment            |
-| `topic`              | domain     | one topic and its value schema                                                       |
+| Module                                               | Used by    | Creates                                                                              |
+|------------------------------------------------------|------------|--------------------------------------------------------------------------------------|
+| [`platform`](platform/README.md)                     | governance | environment, Basic cluster, admin service account and its Kafka API key              |
+| [`domain-access`](domain-access/README.md)           | governance | one domain's service account, ACLs, subject role bindings, read grants, and API keys |
+| [`credential-handoff`](credential-handoff/README.md) | governance | encrypted SSM parameters holding what one domain needs in one environment            |
+| [`topic`](topic/README.md)                           | domain     | one topic and its value schema                                                       |
 
 ## Versions
 
