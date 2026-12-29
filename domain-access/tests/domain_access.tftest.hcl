@@ -46,11 +46,18 @@ run "owns_only_its_prefix" {
     error_message = "Own ACLs must cover the prefix, including its dot, for the domain's account only."
   }
   assert {
-    condition     = confluent_kafka_acl.own_groups.resource_type == "GROUP" && confluent_kafka_acl.own_groups.operation == "READ"
+    condition = alltrue([
+      for operation, a in confluent_kafka_acl.own_topics :
+      a.resource_type == "TOPIC" && a.operation == operation && a.permission == "ALLOW"
+    ])
+    error_message = "Each own-topic ACL must allow its operation on topics."
+  }
+  assert {
+    condition     = confluent_kafka_acl.own_groups.resource_type == "GROUP" && confluent_kafka_acl.own_groups.operation == "READ" && confluent_kafka_acl.own_groups.permission == "ALLOW"
     error_message = "The domain must be able to use its own consumer groups."
   }
   assert {
-    condition     = confluent_role_binding.own_subjects.role_name == "ResourceOwner" && endswith(confluent_role_binding.own_subjects.crn_pattern, "/schema-registry=lsrc-test/subject=orders.*")
+    condition     = confluent_role_binding.own_subjects.principal == "User:sa-orders" && confluent_role_binding.own_subjects.role_name == "ResourceOwner" && endswith(confluent_role_binding.own_subjects.crn_pattern, "/schema-registry=lsrc-test/subject=orders.*")
     error_message = "The domain must own only the subjects under its prefix."
   }
 }
@@ -74,16 +81,23 @@ run "grants_read_on_one_topic_and_its_schema" {
   assert {
     condition = alltrue([
       for a in values(confluent_kafka_acl.read_grants) :
-      a.resource_name == "customers.customer" && a.pattern_type == "LITERAL" && a.operation == "READ" && a.principal == "User:sa-orders"
+      a.resource_type == "TOPIC" && a.resource_name == "customers.customer" && a.pattern_type == "LITERAL" && a.operation == "READ" && a.permission == "ALLOW" && a.principal == "User:sa-orders"
     ])
     error_message = "A grant must be read-only and match exactly one topic."
   }
   assert {
     condition = alltrue([
       for b in values(confluent_role_binding.read_grants) :
-      b.role_name == "DeveloperRead" && endswith(b.crn_pattern, "/subject=customers.customer-value")
+      b.principal == "User:sa-orders" && b.role_name == "DeveloperRead" && endswith(b.crn_pattern, "/subject=customers.customer-value")
     ])
     error_message = "A grant must be read-only and match exactly one subject."
+  }
+}
+
+run "names_the_account_uniquely" {
+  assert {
+    condition     = confluent_service_account.this.display_name == "development-orders"
+    error_message = "The service account name must include the environment and domain, because it is unique across the organization."
   }
 }
 
@@ -97,6 +111,10 @@ run "keys_belong_to_the_domain" {
     error_message = "Each key must work only on its own cluster."
   }
   assert {
+    condition     = confluent_api_key.kafka.managed_resource[0].api_version == "cmk/v2" && confluent_api_key.schema_registry.managed_resource[0].api_version == "srcm/v3"
+    error_message = "Each key must name its cluster's own API version."
+  }
+  assert {
     condition     = output.kafka_api_key.id == confluent_api_key.kafka.id && output.schema_registry_api_key.id == confluent_api_key.schema_registry.id
     error_message = "The outputs must return the domain's keys, not the admin key."
   }
@@ -108,6 +126,14 @@ run "rejects_a_dot_in_the_domain_name" {
     domain = "orders.eu"
   }
   expect_failures = [var.domain]
+}
+
+run "rejects_a_bad_environment_name" {
+  command = plan
+  variables {
+    environment = "My Env"
+  }
+  expect_failures = [var.environment]
 }
 
 run "rejects_a_wildcard_grant" {

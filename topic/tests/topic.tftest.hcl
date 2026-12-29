@@ -58,6 +58,22 @@ run "rejects_too_many_partitions" {
   expect_failures = [var.partitions_count]
 }
 
+run "rejects_zero_partitions" {
+  command = plan
+  variables {
+    partitions_count = 0
+  }
+  expect_failures = [var.partitions_count]
+}
+
+run "rejects_part_of_a_partition" {
+  command = plan
+  variables {
+    partitions_count = 1.5
+  }
+  expect_failures = [var.partitions_count]
+}
+
 run "rejects_long_retention" {
   command = plan
   variables {
@@ -80,6 +96,14 @@ run "rejects_retention_that_is_not_a_number" {
     config = { "retention.ms" = "7d" }
   }
   expect_failures = [var.config]
+}
+
+run "rejects_a_dot_in_the_domain_name" {
+  command = plan
+  variables {
+    domain = "orders.eu"
+  }
+  expect_failures = [var.domain]
 }
 
 run "rejects_a_domain_in_the_name" {
