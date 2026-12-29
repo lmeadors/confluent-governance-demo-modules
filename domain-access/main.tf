@@ -6,7 +6,7 @@ locals {
 
 resource "confluent_service_account" "this" {
   display_name = "${var.environment}-${var.domain}"
-  description  = "The ${var.domain} domain in ${var.environment}"
+  description  = "Used by the ${var.domain} domain in ${var.environment}. Managed by governance."
 }
 
 # What the domain owns: everything under its prefix.
