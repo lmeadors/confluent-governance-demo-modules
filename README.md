@@ -80,7 +80,7 @@ This repo uses Dependabot too, for provider versions and GitHub Actions. Provide
 
 ### Making a release
 
-In [Claude Code](https://code.claude.com), from this repo, type `/release`, or `/release 0.1` to patch an older version. It shows what is in the release and asks before publishing.
+In [Claude Code](https://code.claude.com), from this repo, ask for a release or type `/release`. To patch an older version, use `/release 0.1`. It shows what is in the release and asks before publishing.
 
 To do it by hand, switch to an up-to-date `main`, or to the older version's `x.y/main`. With gitty 1.12.0 or later:
 

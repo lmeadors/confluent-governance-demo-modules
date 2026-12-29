@@ -1,8 +1,7 @@
 ---
 name: release
-description: Release a new version of these modules, or a patch to an older one.
+description: Release a new version of these modules, or a patch to an older one. Use when asked to release, publish, tag, or cut a version, or to patch one such as 0.1. Not for merging a PR.
 argument-hint: "[x.y to patch an older version]"
-disable-model-invocation: true
 ---
 
 # Release the modules
