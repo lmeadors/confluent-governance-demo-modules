@@ -80,16 +80,16 @@ This repo uses Dependabot too, for provider versions and GitHub Actions. Provide
 
 ### Making a release
 
-From an up-to-date `main`, using gitty 1.12.0 or later:
+In [Claude Code](https://code.claude.com), from this repo, type `/release`, or `/release 0.1` to patch an older version. It shows what is in the release and asks before publishing.
+
+To do it by hand, switch to an up-to-date `main`, or to the older version's `x.y/main`. With gitty 1.12.0 or later:
 
 ```shell
-gitty r
-.github/scripts/check-release.sh 0.1.0
-git push --atomic origin main 0.1/main 0.1/releases 0.1.0
+bash <(git show origin/main:.github/scripts/prepare-release.sh)
 ```
 
-To patch an older version, run `gitty r` from its `x.y/main` branch instead, and leave `main` out of the push.
+This makes the release locally, checks it, and prints the command that publishes it.
 
-**Run the check before pushing.** It confirms that the tag matches `VERSION` and is on the right release branch. CI repeats it, but only after the tag is public, and pushed tags cannot be moved or deleted. If CI finds a bad tag, do not use that version; release the next one.
+**Pushing is permanent.** The check confirms that the tag matches `VERSION` and is on the right release branch. CI repeats it, but only after the tag is public, and pushed tags cannot be moved or deleted. If CI finds a bad tag, do not use that version; release the next one.
 
 When the check passes, CI creates the GitHub release, with notes listing the merged PRs. PR titles become the release notes, so write them for the people who use the modules.
