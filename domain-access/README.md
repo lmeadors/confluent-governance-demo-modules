@@ -11,6 +11,16 @@ Gives one domain its access in one environment. Governance uses it once per doma
 
 It creates a service account for the domain, with one Kafka key and one schema registry key. Anything not listed above is refused by Confluent.
 
+## The prefix
+
+A domain owns every name that starts with `<domain>.`, such as `orders.order_placed`. Confluent only compares the start of the name, so the dot is what keeps `orders` out of `orders2.order_placed`.
+
+The dot is fixed. If you change it in your own copy:
+
+- **Use a separator that domain names cannot contain.** `-` is not safe here: names may contain hyphens, so `orders-` would also match everything a domain named `orders-eu` owns. For the same reason, do not allow dots in domain names.
+- **Do not mix `.` and `_` as separators in one cluster.** Kafka treats them as the same character in metric names, and refuses to create `orders_placed` if `orders.placed` exists.
+- **Change it everywhere:** `local.prefix` and the `read_grants` checks in this module, and the topic name in [`topic`](../topic/README.md).
+
 ## Usage
 
 ```hcl
