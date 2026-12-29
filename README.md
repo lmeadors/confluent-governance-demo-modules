@@ -91,3 +91,5 @@ git push --atomic origin main 0.1/main 0.1/releases 0.1.0
 To patch an older version, run `gitty r` from its `x.y/main` branch instead, and leave `main` out of the push.
 
 **Run the check before pushing.** It confirms that the tag matches `VERSION` and is on the right release branch. CI repeats it, but only after the tag is public, and pushed tags cannot be moved or deleted. If CI finds a bad tag, do not use that version; release the next one.
+
+When the check passes, CI creates the GitHub release, with notes listing the merged PRs. PR titles become the release notes, so write them for the people who use the modules.

@@ -20,3 +20,16 @@ jobs:
       - run: .github/scripts/check-release.sh "$TAG"
         env:
           TAG: ${{ github.ref_name }}
+
+  # Dependabot shows these notes in the upgrade PRs it opens for consumers.
+  release:
+    needs: release-check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release
+    steps:
+      - run: gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
