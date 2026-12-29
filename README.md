@@ -23,7 +23,7 @@ This repo is also a [Claude Code](https://code.claude.com) plugin marketplace, s
 |-------------|------------------------------------------------------------------------|
 | `add-topic` | writes a domain's topic and schema, and opens a PR; it never applies it |
 
-Skills arrive in `0.2.0`. To use them, add this to your live repo's `.claude/settings.json`, with the same version as your modules:
+They need `0.2.0` or later. To use them, add this to your live repo's `.claude/settings.json`, with the same version as your modules:
 
 ```json
 {
@@ -36,7 +36,14 @@ Skills arrive in `0.2.0`. To use them, add this to your live repo's `.claude/set
 }
 ```
 
-Then each person installs it once: `claude plugin install confluent-governance@confluent-governance --scope project`. Dependabot does not update this version, so change it when you upgrade the modules.
+Then each person installs it once, from the live repo's directory:
+
+```shell
+claude plugin marketplace add lmeadors/confluent-governance-demo-modules#0.2.0 --scope project
+claude plugin install confluent-governance@confluent-governance --scope project
+```
+
+Dependabot does not update this version, so change it when you upgrade the modules.
 
 The skills expect the live repo's layout: `governance/<environment>/<domain>-access/`, `domains/root.hcl`, and `domains/<domain>/<environment>/<topic>/`. They guide people but enforce nothing. The plan, your review, and Confluent's permissions do that.
 
