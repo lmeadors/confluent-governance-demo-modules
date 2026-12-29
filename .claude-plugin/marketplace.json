@@ -1,0 +1,12 @@
+{
+  "name": "confluent-governance",
+  "description": "Skills for working with confluent-governance-demo-modules",
+  "owner": { "name": "Larry Meadors" },
+  "plugins": [
+    {
+      "name": "confluent-governance",
+      "source": "./plugins/confluent-governance",
+      "description": "Adds topics to a live repo through pull requests, using the modules in this repo"
+    }
+  ]
+}
