@@ -8,11 +8,13 @@ Creates the shared platform for one environment. Governance uses it once per env
 
 The admin key manages ACLs. **Never give it to a domain**; domains get their own scoped keys from `domain-access`. It is also stored in Terraform state, so protect the state.
 
+**Not for production as it is.** Basic, single-zone clusters are cheap and suit a demo. Nothing prevents Terraform from deleting the cluster, which deletes every topic on it.
+
 ## Usage
 
 ```hcl
 terraform {
-  source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//platform?ref=0.1.0"
+  source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//platform?ref=<version>"
 }
 
 inputs = {
@@ -25,16 +27,16 @@ The caller configures the `confluent` provider with a Cloud API key.
 
 ## Inputs
 
-| Name           | Default  | Description                                                      |
-|----------------|----------|------------------------------------------------------------------|
-| `environment`  | required | environment name; also prefixes the admin service account's name |
-| `region`       | required | AWS region for the cluster; changing it replaces the cluster     |
-| `cluster_name` | `main`   | display name of the cluster                                      |
+| Name           | Default  | Description                                                                |
+| -------------- | -------- | -------------------------------------------------------------------------- |
+| `environment`  | required | environment name; also prefixes the admin service account's name           |
+| `region`       | required | AWS region for the cluster; changing it deletes the cluster and its topics |
+| `cluster_name` | `main`   | display name of the cluster                                                |
 
 ## Outputs
 
 | Name                  | Description                                                        |
-|-----------------------|--------------------------------------------------------------------|
+| --------------------- | ------------------------------------------------------------------ |
 | `environment_id`      | environment ID                                                     |
 | `kafka_cluster`       | `id`, `api_version`, `kind`, `rest_endpoint`, `bootstrap_endpoint` |
 | `schema_registry`     | `id`, `api_version`, `kind`, `rest_endpoint`, `resource_name`      |

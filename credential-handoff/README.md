@@ -26,7 +26,7 @@ The secrets are also stored in this module's Terraform state. Protect it, and ne
 
 ```hcl
 terraform {
-  source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//credential-handoff?ref=0.1.0"
+  source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//credential-handoff?ref=<version>"
 }
 
 dependency "platform" {

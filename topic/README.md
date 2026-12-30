@@ -8,7 +8,7 @@ The module builds the topic's name as `<domain>.<name>`, and registers the schem
 
 ```hcl
 terraform {
-  source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//topic?ref=0.1.0"
+  source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//topic?ref=<version>"
 }
 
 inputs = {
@@ -38,6 +38,10 @@ The caller configures the `confluent` provider with the domain's cluster, schema
 |----------------|----------------------------|
 | `topic_name`   | full topic name            |
 | `subject_name` | the value schema's subject |
+
+## Changes that delete data
+
+Terraform deletes the topic and creates a new, empty one if you change its `domain` or `name`, or lower `partitions_count`. The plan says `must be replaced`. This module does not set `prevent_destroy`, which Confluent recommends for production topics.
 
 ## Limits are guidance, not enforcement
 

@@ -4,7 +4,11 @@ Reusable Terraform modules, GitHub workflows, and Claude Code skills for [conflu
 
 Released versions, with what each one changes, are listed under [releases](https://github.com/lmeadors/confluent-governance-demo-modules/releases). The design is in the live repo's [restructure plan](https://github.com/lmeadors/confluent-governance-demo/blob/master/restructure-plan.md).
 
-This is a demonstration, not production infrastructure. The live repo documents the shortcuts it takes and what real life would do instead.
+**This is one person's demonstration, not a supported product, and it is not affiliated with Confluent.** You are welcome to use and change it under the [license](LICENSE). Before using it for anything real:
+
+- **Read [the shortcuts](https://github.com/lmeadors/confluent-governance-demo#do-not-copy-these-shortcuts)** in the live repo, and what real life would do instead.
+- **Add protection against deletion.** Nothing here sets `prevent_destroy`, because the demo deletes its environments on purpose. Renaming a topic, or changing a cluster's region, deletes the data.
+- **Know what is tested.** The tests that run on every PR use mocks, so they show what a module asks for, not that Confluent accepts it. The live repo is the real test, and it runs after a release, not before.
 
 ## Modules
 
@@ -65,7 +69,7 @@ jobs:
 
 The live repo has the matching files for [development](https://github.com/lmeadors/confluent-governance-demo/blob/master/.github/workflows/apply.yml) and [production](https://github.com/lmeadors/confluent-governance-demo/blob/master/.github/workflows/apply-production.yml).
 
-**Pin them to a commit, not a tag or branch.** They run with your AWS roles, including production's. Dependabot updates the commit when a new version is released.
+**Pin them to a commit, not a tag or branch.** They run with your AWS roles, including production's. Dependabot updates the commit when a new version is released. Read what changed before you merge: whoever controls this repo controls what those workflows do.
 
 They expect the live repo's layout and setup:
 
@@ -89,7 +93,7 @@ They need `0.2.0` or later. To use them, add this to your live repo's `.claude/s
 {
   "extraKnownMarketplaces": {
     "confluent-governance": {
-      "source": { "source": "github", "repo": "lmeadors/confluent-governance-demo-modules", "ref": "0.2.0" }
+      "source": { "source": "github", "repo": "lmeadors/confluent-governance-demo-modules", "ref": "<version>" }
     }
   },
   "enabledPlugins": { "confluent-governance@confluent-governance": true }
@@ -99,7 +103,7 @@ They need `0.2.0` or later. To use them, add this to your live repo's `.claude/s
 Then each person installs it once, from the live repo's directory:
 
 ```shell
-claude plugin marketplace add lmeadors/confluent-governance-demo-modules#0.2.0 --scope project
+claude plugin marketplace add lmeadors/confluent-governance-demo-modules#<version> --scope project
 claude plugin install confluent-governance@confluent-governance --scope project
 ```
 
@@ -112,8 +116,10 @@ The skills expect the live repo's layout: `governance/<environment>/<domain>-acc
 Releases are made with [gitty](https://github.com/lmeadors/gitty). Tags have no `v` prefix, and `VERSION` holds the current version. Pin a release in a module source:
 
 ```hcl
-source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//topic?ref=0.1.0"
+source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//topic?ref=<version>"
 ```
+
+**Before `1.0.0`, any new `0.x` version may need changes on your side.** The release notes say so. Patches, such as `0.1.1`, will not.
 
 Older release lines are patched on their `x.y/main` branch, and fixes merge forward.
 
