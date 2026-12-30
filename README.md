@@ -1,26 +1,86 @@
 # confluent-governance-demo-modules
 
-Reusable Terraform modules for [confluent-governance-demo](https://github.com/lmeadors/confluent-governance-demo), a demonstration of how a governance team and domain teams share Confluent Cloud safely.
+Reusable Terraform modules, GitHub workflows, and Claude Code skills for [confluent-governance-demo](https://github.com/lmeadors/confluent-governance-demo), a demonstration of how a governance team and domain teams share Confluent Cloud safely.
 
-**The demo is still being built.** Released versions are listed under [tags](https://github.com/lmeadors/confluent-governance-demo-modules/tags). The design is in the live repo's [restructure plan](https://github.com/lmeadors/confluent-governance-demo/blob/master/restructure-plan.md).
+Released versions, with what each one changes, are listed under [releases](https://github.com/lmeadors/confluent-governance-demo-modules/releases). The design is in the live repo's [restructure plan](https://github.com/lmeadors/confluent-governance-demo/blob/master/restructure-plan.md).
 
 This is a demonstration, not production infrastructure. The live repo documents the shortcuts it takes and what real life would do instead.
 
 ## Modules
 
 | Module                                               | Used by    | Creates                                                                              |
-|------------------------------------------------------|------------|--------------------------------------------------------------------------------------|
+| ---------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------ |
 | [`platform`](platform/README.md)                     | governance | environment, Basic cluster, admin service account and its Kafka API key              |
 | [`domain-access`](domain-access/README.md)           | governance | one domain's service account, ACLs, subject role bindings, read grants, and API keys |
 | [`credential-handoff`](credential-handoff/README.md) | governance | encrypted SSM parameters holding what one domain needs in one environment            |
 | [`topic`](topic/README.md)                           | domain     | one topic and its value schema                                                       |
 
+## Workflows
+
+The live repo's pipeline, as [reusable workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows). Your repo keeps short files that say when to run them. They need `0.4.0` or later.
+
+| Workflow                | Does                                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| `plan.yml`              | plans a PR, one job for each team and environment, and posts the result as a comment               |
+| `apply-environment.yml` | applies one environment, or destroys it if its `status.hcl` says down, in the order the teams need |
+| `apply-team.yml`        | applies one team's units with that team's AWS role; `apply-environment.yml` calls it for each team |
+
+```yaml
+name: plan
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  teams:
+    permissions:
+      contents: read
+      id-token: write # log in to AWS
+      pull-requests: write # post the plan
+    uses: lmeadors/confluent-governance-demo-modules/.github/workflows/plan.yml@<commit> # <version>
+    with:
+      role-prefix: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/governance-demo
+      aws-region: us-west-2
+
+  # Make this one the required check.
+  plan:
+    needs: teams
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.teams.result }}
+```
+
+The live repo has the matching files for [development](https://github.com/lmeadors/confluent-governance-demo/blob/master/.github/workflows/apply.yml) and [production](https://github.com/lmeadors/confluent-governance-demo/blob/master/.github/workflows/apply-production.yml).
+
+**Pin them to a commit, not a tag or branch.** They run with your AWS roles, including production's. Dependabot updates the commit when a new version is released.
+
+They expect the live repo's layout and setup:
+
+- `governance/<environment>/` with a `status.hcl`, and `domains/<domain>/<environment>/<topic>/`, all in one repo. With one repo for each team, only `apply-team.yml` carries over.
+- AWS roles named `<role-prefix>-<team>-<environment>-plan` and `-apply`, as the live repo's [bootstrap](https://github.com/lmeadors/confluent-governance-demo/tree/master/bootstrap) creates.
+- the Confluent Cloud API key in the SSM parameters `/governance/confluent_cloud_api_key` and `/governance/confluent_cloud_api_secret`
+- a GitHub environment for each environment, protected **before** the first run
+- `.terraform-version` and `.terragrunt-version` files
+
 ## Claude Code skills
 
 This repo is also a [Claude Code](https://code.claude.com) plugin marketplace, so the skills are versioned with the modules they use.
 
-| Skill       | Does                                                                   |
-|-------------|------------------------------------------------------------------------|
+| Skill       | Does                                                                    |
+| ----------- | ----------------------------------------------------------------------- |
 | `add-topic` | writes a domain's topic and schema, and opens a PR; it never applies it |
 
 They need `0.2.0` or later. To use them, add this to your live repo's `.claude/settings.json`, with the same version as your modules:
