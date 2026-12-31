@@ -30,7 +30,7 @@ data "confluent_schema_registry_cluster" "this" {
 # Governance uses this account to manage ACLs. Its key is never given to a domain.
 resource "confluent_service_account" "admin" {
   display_name = "${var.environment}-platform-admin"
-  description  = "Manages ACLs on the ${var.environment} cluster"
+  description  = "Used by governance to manage ACLs on the ${var.environment} cluster. Do not delete."
 }
 
 resource "confluent_role_binding" "admin" {
