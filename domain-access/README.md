@@ -25,7 +25,7 @@ The dot is fixed. If you change it in your own copy:
 
 ```hcl
 terraform {
-  source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//domain-access?ref=0.1.0"
+  source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//domain-access?ref=<version>"
 }
 
 dependency "platform" {
