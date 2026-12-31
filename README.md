@@ -17,7 +17,7 @@ Released versions, with what each one changes, are listed under [releases](https
 | [`platform`](platform/README.md)                     | governance | environment, Basic cluster, admin service account and its Kafka API key              |
 | [`domain-access`](domain-access/README.md)           | governance | one domain's service account, ACLs, subject role bindings, read grants, and API keys |
 | [`credential-handoff`](credential-handoff/README.md) | governance | encrypted SSM parameters holding what one domain needs in one environment            |
-| [`topic`](topic/README.md)                           | domain     | one topic and its value schema                                                       |
+| [`topics`](topics/README.md)                         | domain     | its topics and their value schemas                                                   |
 
 ## Workflows
 
@@ -116,7 +116,7 @@ The skills expect the live repo's layout: `governance/<environment>/<domain>-acc
 Releases are made with [gitty](https://github.com/lmeadors/gitty). Tags have no `v` prefix, and `VERSION` holds the current version. Pin a release in a module source:
 
 ```hcl
-source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//topic?ref=<version>"
+source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//topics?ref=<version>"
 ```
 
 **Before `1.0.0`, any new `0.x` version may need changes on your side.** The release notes say so. Patches, such as `0.1.1`, will not.
