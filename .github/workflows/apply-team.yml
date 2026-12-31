@@ -61,8 +61,9 @@ jobs:
           done
       # Terragrunt skips every apply below while status.hcl says down.
       - name: Apply what changed, and destroy what was deleted
-        # The leading dots add the units that depend on a changed one.
-        run: terragrunt run --all --filter "...[$SINCE...HEAD] | ./$DIR/**" --filter-allow-destroy -- apply -input=false
+        # The leading dots add the units that depend on a changed one. A domain's unit
+        # can be $DIR itself, which ** does not match.
+        run: terragrunt run --all --filter "...[$SINCE...HEAD] | ./$DIR" --filter "...[$SINCE...HEAD] | ./$DIR/**" --filter-allow-destroy -- apply -input=false
       # The directory is gone once a domain has deleted its last unit.
       - name: Apply everything
         if: github.event_name == 'workflow_dispatch' && hashFiles(format('{0}/**', inputs.dir)) != ''

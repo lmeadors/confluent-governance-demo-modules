@@ -71,9 +71,17 @@ The live repo has the matching files for [development](https://github.com/lmeado
 
 **Pin them to a commit, not a tag or branch.** They run with your AWS roles, including production's. Dependabot updates the commit when a new version is released. Read what changed before you merge: whoever controls this repo controls what those workflows do.
 
+`plan.yml` also refuses a PR that:
+
+- changes more than one team's files, where `schemas/<domain>/` belongs to that domain
+- edits, renames, or deletes a published schema
+- adds a schema whose file name, `version`, and namespace disagree: `schemas/orders/order_placed/value-1.2.0.avsc` has version `1.2.0` and namespace `orders.v1`
+- gives production a newer module version than development
+- removes a domain's access while it still has units
+
 They expect the live repo's layout and setup:
 
-- `governance/<environment>/` with a `status.hcl`, and `domains/<domain>/<environment>/<topic>/`, all in one repo. With one repo for each team, only `apply-team.yml` carries over.
+- `governance/<environment>/` with a `status.hcl`, `domains/<domain>/<environment>/`, and `schemas/<domain>/<topic>/`, all in one repo. A domain can have one unit for all its topics in an environment, or a folder for each. With one repo for each team, only `apply-team.yml` carries over.
 - AWS roles named `<role-prefix>-<team>-<environment>-plan` and `-apply`, as the live repo's [bootstrap](https://github.com/lmeadors/confluent-governance-demo/tree/master/bootstrap) creates.
 - the Confluent Cloud API key in the SSM parameters `/governance/confluent_cloud_api_key` and `/governance/confluent_cloud_api_secret`
 - a GitHub environment for each environment, protected **before** the first run
@@ -118,6 +126,8 @@ Releases are made with [gitty](https://github.com/lmeadors/gitty). Tags have no 
 ```hcl
 source = "git::https://github.com/lmeadors/confluent-governance-demo-modules.git//topics?ref=<version>"
 ```
+
+**The newest minor version and the one before it get fixes.** Older tags stay, so nothing that pins them breaks, but they are not patched.
 
 **Before `1.0.0`, any new `0.x` version may need changes on your side.** The release notes say so. Patches, such as `0.1.1`, will not.
 
