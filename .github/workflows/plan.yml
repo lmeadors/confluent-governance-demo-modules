@@ -32,11 +32,29 @@ jobs:
           persist-credentials: false
       - name: Refuse changes to more than one team
         run: |
-          teams=$(git diff --name-only --no-renames HEAD^1 HEAD | grep -oE '^(governance|domains/[^/]+)/' | sort -u)
+          teams=$(git diff --name-only --no-renames HEAD^1 HEAD | grep -oE '^(governance|(domains|schemas)/[^/]+)/' | sed 's#^schemas/#domains/#' | sort -u)
           if [ "$(wc -l <<< "$teams")" -gt 1 ]; then
             echo "::error::Change one team per PR. This one changes:" $teams
             exit 1
           fi
+      - name: Refuse changes to published schemas
+        run: |
+          changed=$(git diff --name-only --no-renames --diff-filter=a HEAD^1 HEAD -- 'schemas/*.avsc')
+          if [ -n "$changed" ]; then
+            echo "::error::Consumers pin these files, so they cannot change. Add a new version instead:" $changed
+            exit 1
+          fi
+      - name: Check that each schema's file name, version, and namespace agree
+        run: |
+          git ls-files 'schemas/*.avsc' | while read -r file; do
+            # An Avro namespace cannot contain hyphens.
+            if ! [[ $file =~ ^schemas/([^/]+)/[^/]+/value-(([0-9]+)\.[0-9]+\.[0-9]+)\.avsc$ ]] ||
+              ! jq -e --arg version "${BASH_REMATCH[2]}" --arg namespace "${BASH_REMATCH[1]//-/_}.v${BASH_REMATCH[3]}" \
+                '.version == $version and .namespace == $namespace' "$file" > /dev/null; then
+              echo "::error::$file must be schemas/<domain>/<topic>/value-1.2.3.avsc, with version 1.2.3 and namespace <domain>.v1."
+              exit 1
+            fi
+          done
       - name: Refuse domain units without access
         run: |
           for dir in domains/*/*/; do
@@ -49,7 +67,7 @@ jobs:
       - name: Refuse a newer module version in production than in development
         run: |
           version() { sed -nE 's/.*[?]ref=([^"]+)".*/\1/p' "$1"; }
-          for prod in governance/production/*/terragrunt.hcl domains/*/production/*/terragrunt.hcl; do
+          for prod in governance/production/*/terragrunt.hcl domains/*/production/{,*/}terragrunt.hcl; do
             dev=${prod/\/production\//\/development\/}
             if [ -f "$prod" ] && [ -f "$dev" ] && [ "$(printf '%s\n' "$(version "$prod")" "$(version "$dev")" | sort -V | tail -1)" != "$(version "$dev")" ]; then
               echo "::error::$prod uses a newer module version than $dev. Upgrade development first."
@@ -121,7 +139,8 @@ jobs:
         run: |
           # Units the PR changes, units that depend on those (the leading dots), and
           # units it deletes, which are planned as destroys.
-          what=(--filter "...[HEAD^1...HEAD] | ./$DIR/**" --filter-allow-destroy -- plan -input=false -lock=false)
+          # A domain's unit can be $DIR itself, which ** does not match.
+          what=(--filter "...[HEAD^1...HEAD] | ./$DIR" --filter "...[HEAD^1...HEAD] | ./$DIR/**" --filter-allow-destroy -- plan -input=false -lock=false)
           if [ "$WAS_UP $UP" = "true false" ]; then
             what=(--working-dir "$DIR" -- plan -destroy -input=false -lock=false)
           elif [ "$WAS_UP" = false ] && [ "$TEAM" != governance ]; then
