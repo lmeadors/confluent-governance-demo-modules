@@ -109,7 +109,7 @@ claude plugin install confluent-governance@confluent-governance --scope project
 
 Dependabot does not update this version, so change it when you upgrade the modules.
 
-The skills expect the live repo's layout: `governance/<environment>/<domain>-access/`, `domains/root.hcl`, and `domains/<domain>/<environment>/<topic>/`. They guide people but enforce nothing. The plan, your review, and Confluent's permissions do that.
+The skills expect the live repo's layout: `governance/<environment>/<domain>-access/`, `domains/root.hcl`, `domains/<domain>/<environment>/`, and `schemas/<domain>/<topic>/`. They guide people but enforce nothing. The plan, your review, and Confluent's permissions do that.
 
 ## Versions
 
